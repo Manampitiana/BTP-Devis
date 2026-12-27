@@ -1,0 +1,36 @@
+/* ==========================================================================
+   TOKENS — Plan de chantier
+   Béton + encre bleue (tirage de plan) + orange de signalisation chantier.
+   Un seul accent. Pas de dégradé. Pas d'ombre : la profondeur vient des traits.
+   ========================================================================== */
+:root {
+  /* Surfaces */
+  --c-beton: #E9EAE6;      /* fond d'application, gris béton clair */
+  --c-blanc: #FAFAF8;      /* panneaux, tableaux, formulaires */
+  --c-trait: #C5C8C0;      /* filets 1px */
+
+  /* Texte */
+  --c-encre: #12233B;      /* bleu de tirage : texte, boutons principaux */
+  --c-doux: #4A5668;       /* texte secondaire (contraste 6.9:1 sur blanc) */
+
+  /* Accent unique : orange de signalisation */
+  --c-chantier: #C94A0A;       /* CTA, valeur clé (5:1 sur blanc) */
+  --c-chantier-fonce: #A83C05; /* survol */
+  --c-chantier-pale: #F6DFD1;
+
+  /* États (uniquement pour les statuts) */
+  --c-riziere: #2B6A4B;  --c-riziere-pale: #DCEBE2;  /* payé, validé, accepté */
+  --c-ocre: #8A5A00;     --c-ocre-pale: #F3E5C4;     /* à vérifier, prix ancien */
+  --c-brique: #A32A2A;   --c-brique-pale: #F2D9D6;   /* refusé, échu, erreur */
+
+  /* Cotation (marques de coin des grands panneaux) */
+  --cote-size: 10px;
+  --cote-color: var(--c-encre);
+
+  /* Mouvement */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --dur: 150ms;
+
+  /* Zones sûres mobile */
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
