@@ -27,7 +27,8 @@ const mockOrganizationService: OrganizationService = {
   async update(input: OrganizationInput): Promise<Organization> {
     assertCan('administrer', 'settings')
     await delay()
-    organization = { ...input, isDemo: false }
+    const logo = input.logo === undefined ? organization.logo : (input.logo ?? undefined)
+    organization = { ...input, logo, isDemo: false }
     auditService.record('parametres.entreprise', 'Profil de l’entreprise modifié')
     return organization
   },

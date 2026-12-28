@@ -27,6 +27,23 @@ const opt = (s?: string) => (s && s.trim() !== '' ? s.trim() : undefined)
 function CompanyForm({ org, onSaved }: { org: Organization; onSaved: () => void }) {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string>()
+  const [logo, setLogo] = useState(org.logo)
+  const [logoError, setLogoError] = useState<string>()
+
+  function pickLogo(file: File | undefined) {
+    if (!file) return
+    if (!['image/png', 'image/jpeg'].includes(file.type) || file.size > 200 * 1024) {
+      setLogoError('Choisissez une image PNG ou JPEG de 200 Ko au plus.')
+      return
+    }
+    const reader = new FileReader()
+    reader.onload = () => {
+      setLogoError(undefined)
+      setLogo(String(reader.result))
+    }
+    reader.onerror = () => setLogoError('Le fichier n’a pas pu être lu.')
+    reader.readAsDataURL(file)
+  }
   const {
     register,
     handleSubmit,
@@ -56,6 +73,7 @@ function CompanyForm({ org, onSaved }: { org: Organization; onSaved: () => void 
         nif: opt(v.nif),
         stat: opt(v.stat),
         footerNote: opt(v.footerNote),
+        logo: logo ?? (org.logo ? null : undefined),
       })
       onSaved()
     } catch (e) {
@@ -67,6 +85,32 @@ function CompanyForm({ org, onSaved }: { org: Organization; onSaved: () => void 
 
   return (
     <form onSubmit={handleSubmit(submit)} noValidate className="space-y-4">
+      <div className="space-y-2">
+        <label htmlFor="logo" className="block text-sm font-medium">
+          Logo (PNG ou JPEG, 200 Ko au plus)
+        </label>
+        {logo && <img src={logo} alt="Logo actuel" className="max-h-20 max-w-[14rem] object-contain" />}
+        <input
+          id="logo"
+          type="file"
+          accept="image/png,image/jpeg"
+          className="block text-sm"
+          onChange={(e) => {
+            pickLogo(e.target.files?.[0])
+            e.target.value = ''
+          }}
+        />
+        {logo && (
+          <Button type="button" variant="secondary" onClick={() => setLogo(undefined)}>
+            Retirer le logo
+          </Button>
+        )}
+        {logoError && (
+          <p role="alert" className="field-error">
+            {logoError}
+          </p>
+        )}
+      </div>
       <Field label="Nom de l’entreprise" error={errors.name?.message} {...register('name')} />
       <Field label="Adresse" error={errors.address?.message} {...register('address')} />
       <div className="grid gap-4 sm:grid-cols-2">

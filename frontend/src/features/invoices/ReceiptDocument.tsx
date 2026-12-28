@@ -1,3 +1,4 @@
+import { amountInWords } from '../../lib/amountInWords'
 import { formatDate } from '../../lib/dates'
 import { formatAr } from '../../lib/money'
 import type { Client } from '../../types/client'
@@ -22,6 +23,7 @@ export function ReceiptDocument({ invoice, payment, receipt, client, organizatio
     >
       <header className="print-keep grid gap-6 border-b-2 border-encre pb-6 sm:grid-cols-2">
         <div>
+          {org.logo && <img src={org.logo} alt="" className="mb-3 max-h-20 max-w-[14rem] object-contain" />}
           <p className="font-display text-xl font-extrabold" style={{ fontStretch: '88%' }}>
             {org.name}
           </p>
@@ -46,6 +48,7 @@ export function ReceiptDocument({ invoice, payment, receipt, client, organizatio
           Reçu de <span className="font-semibold">{client?.name ?? 'client non renseigné'}</span> la somme de
         </p>
         <p className="num text-3xl font-semibold text-chantier">{formatAr(payment.amount)}</p>
+        <p>Soit {amountInWords(payment.amount)}.</p>
         <dl className="divide-y divide-trait text-sm">
           <div className="flex justify-between gap-4 py-2">
             <dt className="text-doux">Mode de paiement</dt>

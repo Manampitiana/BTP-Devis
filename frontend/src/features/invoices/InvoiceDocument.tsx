@@ -1,3 +1,4 @@
+import { amountInWords } from '../../lib/amountInWords'
 import { formatDate } from '../../lib/dates'
 import { confirmedPaid } from '../../lib/invoices'
 import { formatAr } from '../../lib/money'
@@ -38,6 +39,7 @@ export function InvoiceDocument({ invoice, payments, project, client, organizati
 
       <header className="print-keep grid gap-6 border-b-2 border-encre pb-6 sm:grid-cols-2">
         <div>
+          {org.logo && <img src={org.logo} alt="" className="mb-3 max-h-20 max-w-[14rem] object-contain" />}
           <p className="font-display text-xl font-extrabold" style={{ fontStretch: '88%' }}>
             {org.name}
           </p>
@@ -143,6 +145,9 @@ export function InvoiceDocument({ invoice, payments, project, client, organizati
       </section>
       <p className="mt-1 text-right text-xs text-doux">
         Montants en Ariary (Ar). {remaining === 0 && invoice.baseStatus === 'emise' ? 'Facture acquittée.' : ''}
+      </p>
+      <p className="print-keep mt-4">
+        Arrêtée la présente facture à la somme de <span className="font-semibold">{amountInWords(invoice.amount)}</span>.
       </p>
 
       {confirmed.length > 0 && (

@@ -44,7 +44,7 @@ final class OrganizationController extends Controller
             'stat' => $opt('stat'),
             'footer_note' => $opt('footerNote'),
             'is_demo' => false,
-        ])->save();
+        ] + (array_key_exists('logo', $data) ? ['logo' => $data['logo']] : []))->save();
 
         $this->audit->record('parametres.entreprise', 'Profil de l’entreprise modifié');
 

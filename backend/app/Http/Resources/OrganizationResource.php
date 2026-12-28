@@ -28,6 +28,7 @@ final class OrganizationResource extends JsonResource
             'nif' => $this->when($this->nif !== null, $this->nif),
             'stat' => $this->when($this->stat !== null, $this->stat),
             'footerNote' => $this->when($this->footer_note !== null, $this->footer_note),
+            'logo' => $this->when($this->logo !== null, $this->logo),
             'isDemo' => $this->is_demo,
         ];
     }

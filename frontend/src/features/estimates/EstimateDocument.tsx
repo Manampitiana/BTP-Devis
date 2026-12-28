@@ -1,3 +1,4 @@
+import { amountInWords } from '../../lib/amountInWords'
 import { formatDate } from '../../lib/dates'
 import { sectionTotal, versionTotals } from '../../lib/estimates'
 import { formatAr, lineAmount } from '../../lib/money'
@@ -48,6 +49,7 @@ export function EstimateDocument({ estimate, version, project, client, organizat
 
       <header className="print-keep grid gap-6 border-b-2 border-encre pb-6 sm:grid-cols-2">
         <div>
+          {org.logo && <img src={org.logo} alt="" className="mb-3 max-h-20 max-w-[14rem] object-contain" />}
           <p className="font-display text-xl font-extrabold" style={{ fontStretch: '88%' }}>
             {org.name}
           </p>
@@ -205,6 +207,9 @@ export function EstimateDocument({ estimate, version, project, client, organizat
         </dl>
       </section>
       <p className="mt-1 text-right text-xs text-doux">Montants en Ariary (Ar).</p>
+      <p className="print-keep mt-4">
+        Arrêté le présent devis à la somme de <span className="font-semibold">{amountInWords(totals.total)}</span>.
+      </p>
 
       <section className="print-keep mt-8" aria-label="Conditions">
         <h2 className="mb-2 text-base">Conditions</h2>

@@ -8,11 +8,14 @@ export interface Organization {
   nif?: string
   stat?: string
   footerNote?: string
+  /** Logo PNG ou JPEG en « data URI », 200 Ko au plus. */
+  logo?: string
   /** Vrai tant que le profil n'a pas été renseigné par l'entreprise. */
   isDemo: boolean
 }
 
-export type OrganizationInput = Omit<Organization, 'isDemo'>
+/** logo : absent, le logo en place est conservé ; null, il est retiré. */
+export type OrganizationInput = Omit<Organization, 'isDemo' | 'logo'> & { logo?: string | null }
 
 
 /** Contrat commun au service simulé et au service qui parle à l'API Laravel. */

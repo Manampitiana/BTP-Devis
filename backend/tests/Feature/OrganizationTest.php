@@ -108,4 +108,21 @@ final class OrganizationTest extends TestCase
         $this->assertFalse(Organization::current()->delete());
         $this->assertSame(1, Organization::query()->count());
     }
+
+    public function test_le_logo_est_controle_conserve_puis_retire(): void
+    {
+        $this->actingAsRole(Role::Admin);
+        $png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+
+        $this->putJson('/api/v1/organization', $this->input(['logo' => $png]))->assertOk()->assertJsonPath('data.logo', $png);
+        // Champ absent : le logo est conservé.
+        $this->putJson('/api/v1/organization', $this->input())->assertOk()->assertJsonPath('data.logo', $png);
+
+        foreach (['data:image/png;base64,'.base64_encode('<?php'), 'data:image/svg+xml;base64,PHN2Zy8+', 'https://exemple.mg/logo.png', str_replace('image/png', 'image/jpeg', $png)] as $bad) {
+            $this->putJson('/api/v1/organization', $this->input(['logo' => $bad]))->assertStatus(422)->assertJsonValidationErrors('logo');
+        }
+
+        $data = $this->putJson('/api/v1/organization', $this->input(['logo' => null]))->assertOk()->json('data');
+        $this->assertArrayNotHasKey('logo', $data);
+    }
 }

@@ -23,6 +23,7 @@ export const apiOrganizationService: OrganizationService = {
       nif: input.nif,
       stat: input.stat,
       footerNote: input.footerNote,
+      logo: input.logo,
     })
     return res.data
   },
