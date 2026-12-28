@@ -48,7 +48,14 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="mx-auto grid min-h-dvh max-w-4xl gap-6 px-4 py-8 md:grid-cols-[22rem_1fr] md:items-start md:py-16">
+    // Sans le panneau de démonstration, le formulaire est seul : on le centre au lieu de garder deux colonnes.
+    <main
+      className={
+        SHOW_DEMO
+          ? 'mx-auto grid min-h-dvh max-w-4xl gap-6 px-4 py-8 md:grid-cols-[22rem_1fr] md:items-start md:py-16'
+          : 'mx-auto flex min-h-dvh max-w-[26rem] items-center px-4 py-8'
+      }
+    >
       <Panel cote className="w-full p-6 md:p-8">
         <p className="font-display text-xl font-extrabold" style={{ fontStretch: '85%' }}>
           BTP Devis

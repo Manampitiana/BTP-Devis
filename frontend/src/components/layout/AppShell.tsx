@@ -2,6 +2,7 @@ import { Outlet, useLocation } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
 import { cn } from '../../lib/cn'
 import { BottomNav } from './BottomNav'
+import { Brand } from './Brand'
 import { Breadcrumb } from './Breadcrumb'
 import { Sidebar } from './Sidebar'
 
@@ -32,6 +33,7 @@ export function AppShell() {
           style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
         >
           <div className="flex h-14 items-center px-4 md:px-8">
+            <Brand compact />
             <Breadcrumb />
           </div>
         </header>

@@ -3,6 +3,7 @@ import { LogOut } from 'lucide-react'
 import { useAuth } from '../../contexts/AuthContext'
 import { cn } from '../../lib/cn'
 import { ROLE_LABEL } from '../../lib/permissions'
+import { Brand } from './Brand'
 import { NAV_ITEMS } from './navigation'
 
 const linkBase =
@@ -22,10 +23,7 @@ export function Sidebar() {
   return (
     <aside className="sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-trait bg-blanc md:flex md:w-16 lg:w-60 print:!hidden">
       <div className="flex h-14 items-center justify-center border-b border-trait lg:justify-start lg:px-5">
-        <span className="font-display text-xl font-extrabold" style={{ fontStretch: '85%' }}>
-          <span className="lg:hidden">BTP</span>
-          <span className="hidden lg:inline">BTP Devis</span>
-        </span>
+        <Brand />
       </div>
 
       <nav aria-label="Navigation principale" className="flex-1 overflow-y-auto p-2 lg:p-3">

@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { PageHeader } from '../components/layout'
+import { ORGANIZATION_CHANGED } from '../components/layout/Brand'
 import { Button, Field, Notice, Panel, Stamp, Textarea } from '../components/ui'
 import { useAsyncData } from '../hooks/useAsyncData'
 import { useNotice } from '../hooks/useNotice'
@@ -171,6 +172,7 @@ export default function SettingsPage() {
             org={data}
             onSaved={() => {
               show('Paramètres enregistrés.')
+              window.dispatchEvent(new Event(ORGANIZATION_CHANGED))
               reload()
             }}
           />
