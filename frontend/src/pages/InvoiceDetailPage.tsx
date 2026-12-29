@@ -4,6 +4,7 @@ import { FileText, Pencil, Plus } from 'lucide-react'
 import { DataTable, MoneyCell, type Column } from '../components/data'
 import { PageHeader } from '../components/layout'
 import { Alert, Button, DetailRow as Row, Modal, Notice, Panel, Stamp, StatusStamp } from '../components/ui'
+import { FilesButton } from '../features/files/FilesButton'
 import { InvoiceEditModal } from '../features/invoices/InvoiceEditModal'
 import { PaymentModal } from '../features/invoices/PaymentModal'
 import { KIND_LABEL, PAYMENT_METHOD_LABEL } from '../features/invoices/schema'
@@ -23,7 +24,7 @@ type Confirm = { type: 'emit' } | { type: 'cancel' } | { type: 'refund'; payment
 
 export default function InvoiceDetailPage() {
   const { invoiceId = '' } = useParams()
-  const { can } = useAuth()
+  const { can, user } = useAuth()
   const row = useAsyncData(() => invoicesService.get(invoiceId), [invoiceId])
   const project = useAsyncData(
     () => (row.data ? projectsService.get(row.data.invoice.projectId) : Promise.resolve(null)),
@@ -103,6 +104,15 @@ export default function InvoiceDetailPage() {
       align: 'right',
       cell: (p) => (
         <span className="flex flex-wrap justify-end gap-1">
+          {user?.role !== 'client' && (
+            <FilesButton
+              base={`/payments/${p.id}/files`}
+              label="Preuve"
+              title="Preuve de paiement"
+              canAdd={can('creer', 'payments')}
+              canRemove={can('valider', 'payments')}
+            />
+          )}
           {p.status === 'en_attente' && can('valider', 'payments') && (
             <>
               <Button variant="quiet" loading={busy} onClick={() => setPayment(p, 'confirme', 'Paiement confirmé.')}>

@@ -150,6 +150,17 @@ export function InvoiceDocument({ invoice, payments, project, client, organizati
         Arrêtée la présente facture à la somme de <span className="font-semibold">{amountInWords(invoice.amount)}</span>.
       </p>
 
+      {/* Inutile sur une facture soldée, annulée ou pas encore émise. */}
+      {org.paymentInstructions && remaining > 0 && invoice.baseStatus === 'emise' && (
+        <section className="print-keep mt-6 border border-trait p-4" aria-label="Modalités de règlement">
+          <h2 className="mb-1 text-base">Modalités de règlement</h2>
+          <p className="whitespace-pre-line">{org.paymentInstructions}</p>
+          <p className="mt-2">
+            Référence à indiquer : <span className="font-semibold">{invoice.number}</span>
+          </p>
+        </section>
+      )}
+
       {confirmed.length > 0 && (
         <section className="print-keep mt-6" aria-label="Règlements">
           <h2 className="mb-2 text-base">Règlements reçus</h2>

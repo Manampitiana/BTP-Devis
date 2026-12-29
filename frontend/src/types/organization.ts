@@ -8,6 +8,8 @@ export interface Organization {
   nif?: string
   stat?: string
   footerNote?: string
+  /** Où et comment payer (Mobile money, virement…) : imprimé sur les factures. */
+  paymentInstructions?: string
   /** Logo PNG ou JPEG en « data URI », 200 Ko au plus. */
   logo?: string
   /** Vrai tant que le profil n'a pas été renseigné par l'entreprise. */

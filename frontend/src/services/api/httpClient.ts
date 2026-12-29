@@ -130,7 +130,7 @@ function toApiError(status: number, json: unknown): ApiError {
   } else if (status === 413) {
     message = 'Le fichier est trop lourd pour le serveur.'
   } else if (status === 429) {
-    message = server || 'Trop de requêtes. Réessayez dans un instant.'
+    message = server && server !== 'Too Many Attempts.' ? server : 'Trop de requêtes. Réessayez dans un instant.'
   } else if (status >= 500) {
     message = 'Erreur du serveur. Réessayez plus tard.'
   } else {

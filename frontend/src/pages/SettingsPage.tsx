@@ -20,6 +20,7 @@ const schema = z.object({
   nif: z.string().trim().optional(),
   stat: z.string().trim().optional(),
   footerNote: z.string().trim().optional(),
+  paymentInstructions: z.string().trim().max(1000, '1000 caractères au plus').optional(),
 })
 type Values = z.infer<typeof schema>
 
@@ -59,6 +60,7 @@ function CompanyForm({ org, onSaved }: { org: Organization; onSaved: () => void 
       nif: org.nif ?? '',
       stat: org.stat ?? '',
       footerNote: org.footerNote ?? '',
+      paymentInstructions: org.paymentInstructions ?? '',
     },
   })
 
@@ -74,6 +76,7 @@ function CompanyForm({ org, onSaved }: { org: Organization; onSaved: () => void 
         nif: opt(v.nif),
         stat: opt(v.stat),
         footerNote: opt(v.footerNote),
+        paymentInstructions: opt(v.paymentInstructions),
         logo: logo ?? (org.logo ? null : undefined),
       })
       onSaved()
@@ -122,6 +125,12 @@ function CompanyForm({ org, onSaved }: { org: Organization; onSaved: () => void 
         <Field label="NIF" hint="Facultatif" error={errors.nif?.message} {...register('nif')} />
         <Field label="STAT" hint="Facultatif" error={errors.stat?.message} {...register('stat')} />
       </div>
+      <Textarea
+        label="Modalités de règlement"
+        hint="Imprimé sur les factures. Exemple : MVola 034 00 000 00 (nom du titulaire), virement sur le compte…, chèque à l’ordre de…"
+        error={errors.paymentInstructions?.message}
+        {...register('paymentInstructions')}
+      />
       <Textarea
         label="Mention de pied de page"
         hint="Texte affiché en bas des devis (facultatif)."

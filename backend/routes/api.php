@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Api\AttachmentController;
 use App\Http\Controllers\Api\ProjectFileController;
 use App\Http\Controllers\Api\PasswordResetController;
 use App\Http\Controllers\Api\AuditEventController;
@@ -45,6 +46,14 @@ Route::prefix('v1')->middleware(ForceJsonResponse::class)->group(function (): vo
             Route::post('projects/{project}/files', [ProjectFileController::class, 'store']);
             Route::get('projects/{project}/files/{file}', [ProjectFileController::class, 'download']);
             Route::delete('projects/{project}/files/{file}', [ProjectFileController::class, 'destroy']);
+            Route::get('expenses/{owner}/files', [AttachmentController::class, 'index'])->defaults('kind', 'expense');
+            Route::post('expenses/{owner}/files', [AttachmentController::class, 'store'])->defaults('kind', 'expense');
+            Route::get('expenses/{owner}/files/{file}', [AttachmentController::class, 'download'])->defaults('kind', 'expense');
+            Route::delete('expenses/{owner}/files/{file}', [AttachmentController::class, 'destroy'])->defaults('kind', 'expense');
+            Route::get('payments/{owner}/files', [AttachmentController::class, 'index'])->defaults('kind', 'payment');
+            Route::post('payments/{owner}/files', [AttachmentController::class, 'store'])->defaults('kind', 'payment');
+            Route::get('payments/{owner}/files/{file}', [AttachmentController::class, 'download'])->defaults('kind', 'payment');
+            Route::delete('payments/{owner}/files/{file}', [AttachmentController::class, 'destroy'])->defaults('kind', 'payment');
             Route::get('clients', [ClientController::class, 'index']);
             Route::post('clients', [ClientController::class, 'store']);
             Route::get('clients/{client}', [ClientController::class, 'show']);

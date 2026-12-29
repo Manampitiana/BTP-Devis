@@ -6,6 +6,8 @@ import { PageHeader } from '../components/layout'
 import { Alert, Button, Modal, Notice, Panel, Stamp } from '../components/ui'
 import { COST_CATEGORY_LABEL } from '../features/estimates/schema'
 import { ExpenseFormModal } from '../features/expenses/ExpenseFormModal'
+import { FilesButton } from '../features/files/FilesButton'
+import { useAuth } from '../contexts/AuthContext'
 import { useAsyncData } from '../hooks/useAsyncData'
 import { useNotice } from '../hooks/useNotice'
 import { formatDate } from '../lib/dates'
@@ -28,6 +30,7 @@ function StateStamp({ state }: { state: TrackingState }) {
 
 export default function TrackingPage() {
   const { projectId = '' } = useParams()
+  const { can } = useAuth()
   const project = useAsyncData(() => projectsService.get(projectId), [projectId])
   const estimates = useAsyncData(() => estimatesService.list(), [])
   const expenses = useAsyncData(() => expensesService.list(projectId), [projectId])
@@ -161,6 +164,13 @@ export default function TrackingPage() {
               Marquer payé
             </Button>
           )}
+          <FilesButton
+            base={`/expenses/${e.id}/files`}
+            label="Justificatif"
+            title={`Justificatifs : ${e.label}`}
+            canAdd={can('modifier', 'expenses')}
+            canRemove={can('modifier', 'expenses')}
+          />
           <Button variant="quiet" onClick={() => setModal({ expense: e })} aria-label={`Modifier ${e.label}`}>
             <Pencil size={16} aria-hidden /> Modifier
           </Button>

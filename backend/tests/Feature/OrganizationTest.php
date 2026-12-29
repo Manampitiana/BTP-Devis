@@ -125,4 +125,13 @@ final class OrganizationTest extends TestCase
         $data = $this->putJson('/api/v1/organization', $this->input(['logo' => null]))->assertOk()->json('data');
         $this->assertArrayNotHasKey('logo', $data);
     }
+
+    public function test_les_modalites_de_reglement_sont_enregistrees(): void
+    {
+        $this->actingAsRole(Role::Admin);
+        $text = "MVola 034 00 000 00\nChèque à l'ordre de l'entreprise";
+
+        $this->putJson('/api/v1/organization', $this->input(['paymentInstructions' => $text]))
+            ->assertOk()->assertJsonPath('data.paymentInstructions', $text);
+    }
 }

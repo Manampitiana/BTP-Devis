@@ -43,6 +43,7 @@ final class OrganizationController extends Controller
             'nif' => $opt('nif'),
             'stat' => $opt('stat'),
             'footer_note' => $opt('footerNote'),
+            'payment_instructions' => $opt('paymentInstructions'),
             'is_demo' => false,
         ] + (array_key_exists('logo', $data) ? ['logo' => $data['logo']] : []))->save();
 

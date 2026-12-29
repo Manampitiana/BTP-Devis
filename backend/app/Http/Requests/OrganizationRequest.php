@@ -34,6 +34,7 @@ final class OrganizationRequest extends FormRequest
             'nif' => ['nullable', 'string', 'max:50'],
             'stat' => ['nullable', 'string', 'max:50'],
             'footerNote' => ['nullable', 'string', 'max:1000'],
+            'paymentInstructions' => ['nullable', 'string', 'max:1000'],
             // Absent : le logo en place est conservé ; null : il est retiré.
             'logo' => ['sometimes', 'nullable', 'string', 'max:280000', self::logoImage(...)],
         ];
@@ -74,6 +75,7 @@ final class OrganizationRequest extends FormRequest
             'email.max' => 'L’adresse e-mail est trop longue (190 caractères au plus).',
             'nif.max' => 'Le NIF est trop long (50 caractères au plus).',
             'stat.max' => 'Le STAT est trop long (50 caractères au plus).',
+            'paymentInstructions.max' => 'Les modalités de règlement sont trop longues (1000 caractères au plus).',
             'logo.max' => 'Le logo est trop lourd (200 Ko au plus).',
             'footerNote.max' => 'La mention de pied de page est trop longue (1000 caractères au plus).',
         ];

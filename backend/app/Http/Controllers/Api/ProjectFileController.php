@@ -10,6 +10,7 @@ use App\Models\Project;
 use App\Models\ProjectFile;
 use App\Models\User;
 use App\Services\AuditLogger;
+use App\Support\Uploads;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -25,8 +26,6 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 final class ProjectFileController extends Controller
 {
-    private const MAX_KILOBYTES = 10240;
-
     private const MAX_PER_PROJECT = 200;
 
     public function __construct(private readonly AuditLogger $audit)
@@ -46,17 +45,10 @@ final class ProjectFileController extends Controller
         $found = $this->project($request, $project);
         Gate::authorize('update', $found);
 
-        // Le type est vérifié sur le contenu du fichier, pas seulement sur son nom.
-        $data = $request->validate([
-            'file' => ['required', 'file', 'max:'.self::MAX_KILOBYTES, 'mimetypes:application/pdf,image/jpeg,image/png', 'extensions:pdf,jpg,jpeg,png'],
-            'category' => ['required', Rule::in(ProjectFile::CATEGORIES)],
-        ], [
-            'file.required' => 'Choisissez un fichier.',
-            'file.uploaded' => 'Le serveur a refusé le fichier : il dépasse la taille autorisée par PHP.',
-            'file.max' => 'Le fichier dépasse 10 Mo.',
-            'file.mimetypes' => 'Seuls les fichiers PDF, JPG et PNG sont acceptés.',
-            'file.extensions' => 'Seuls les fichiers PDF, JPG et PNG sont acceptés.',
-        ]);
+        $data = $request->validate(
+            ['file' => Uploads::rules(), 'category' => ['required', Rule::in(ProjectFile::CATEGORIES)]],
+            Uploads::messages(),
+        );
 
         abort_if(
             ProjectFile::query()->where('project_id', $found->id)->count() >= self::MAX_PER_PROJECT,
@@ -74,7 +66,7 @@ final class ProjectFileController extends Controller
         $file = new ProjectFile();
         $file->forceFill([
             'project_id' => $found->id,
-            'name' => Str::limit(preg_replace('/[\x00-\x1F\x7F\/\\\\]+/u', '_', $upload->getClientOriginalName()) ?: 'fichier', 180, ''),
+            'name' => Uploads::displayName($upload),
             'category' => $data['category'],
             'mime' => (string) $upload->getMimeType(),
             'size' => (int) $upload->getSize(),
