@@ -11,6 +11,12 @@ return [
     'timezone' => env('BTP_TIMEZONE', 'Indian/Antananarivo'),
 
     /*
+     * Adresse de l'interface, utilisée dans les e-mails (lien de réinitialisation). Obligatoire en production.
+     * FRONTEND_URL peut contenir plusieurs adresses séparées par des virgules : la première sert aux liens.
+     */
+    'frontend_url' => rtrim(trim(explode(',', (string) env('FRONTEND_URL', ''))[0]) ?: 'http://localhost:5173', '/'),
+
+    /*
      * Sauvegarde et restauration (cahier des charges, 15 et CA-14). Une sauvegarde = un dossier daté contenant la base
      * (database.sql.gz ou database.sqlite.gz), les fichiers privés (files.tar.gz) et manifest.json (empreintes SHA-256).
      * Garder les sauvegardes HORS du serveur d'application (disque ou emplacement séparé) : une copie sur la même machine

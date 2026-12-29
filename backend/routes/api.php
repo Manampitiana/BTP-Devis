@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Api\PasswordResetController;
 use App\Http\Controllers\Api\AuditEventController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ClientController;
@@ -28,6 +29,8 @@ use Illuminate\Support\Facades\Route;
 // Préfixe /api ajouté par le framework : l'adresse finale est /api/v1/...
 Route::prefix('v1')->middleware(ForceJsonResponse::class)->group(function (): void {
     Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:20,1');
+    Route::post('auth/forgot-password', [PasswordResetController::class, 'request'])->middleware('throttle:5,1,forgot');
+    Route::post('auth/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:10,1,reset');
 
     Route::middleware(['auth:sanctum', EnsureUserIsActive::class])->group(function (): void {
         // Toujours accessibles, même avec un mot de passe provisoire.

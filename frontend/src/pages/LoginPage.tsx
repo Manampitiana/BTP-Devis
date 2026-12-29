@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { Button, Field, Panel, Stamp } from '../components/ui'
 import { useAuth } from '../contexts/AuthContext'
 import { homePath, ROLE_LABEL } from '../lib/permissions'
@@ -74,6 +74,13 @@ export default function LoginPage() {
           <Button type="submit" loading={isSubmitting} className="w-full">
             Se connecter
           </Button>
+          {isApiMode && (
+            <p className="text-center text-sm">
+              <Link to="/mot-de-passe-oublie" className="underline">
+                Mot de passe oublié ?
+              </Link>
+            </p>
+          )}
         </form>
       </Panel>
 

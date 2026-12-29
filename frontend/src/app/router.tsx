@@ -13,7 +13,9 @@ import InvoiceDetailPage from '../pages/InvoiceDetailPage'
 import InvoicePreviewPage from '../pages/InvoicePreviewPage'
 import InvoicesPage from '../pages/InvoicesPage'
 import LaborPage from '../pages/LaborPage'
+import ForgotPasswordPage from '../pages/ForgotPasswordPage'
 import LoginPage from '../pages/LoginPage'
+import ResetPasswordPage from '../pages/ResetPasswordPage'
 import MaterialDetailPage from '../pages/MaterialDetailPage'
 import MetrePage from '../pages/MetrePage'
 import NotFoundPage from '../pages/NotFoundPage'
@@ -40,6 +42,8 @@ const crumb = (label: string): RouteHandle => ({ crumb: label })
  */
 export const router = createBrowserRouter([
   { path: '/connexion', element: <LoginPage /> },
+  { path: '/mot-de-passe-oublie', element: <ForgotPasswordPage /> },
+  { path: '/reinitialiser', element: <ResetPasswordPage /> },
   {
     element: <RequireAuth />,
     children: [
