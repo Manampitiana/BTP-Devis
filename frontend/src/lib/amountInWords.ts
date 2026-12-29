@@ -40,5 +40,5 @@ export function numberInWords(n: number): string {
 
 export function amountInWords(n: number): string {
   // « un million d’ariary », mais « un million cent ariary ».
-  return `${numberInWords(n)}${n >= 1e6 && n % 1e6 === 0 ? ' d’' : ' '}Ariary`
+  return `${numberInWords(n)}${n >= 1e6 && n % 1e6 === 0 ? ' d’' : ' '}ariary`
 }
