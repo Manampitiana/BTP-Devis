@@ -5,6 +5,7 @@ import { QtyCell } from '../components/data'
 import { PageHeader } from '../components/layout'
 import { Button, DetailRow as Row, Notice, Panel, Select, Stamp, StatusStamp } from '../components/ui'
 import { PROJECT_STATUS_OPTIONS, PROJECT_TYPE_LABEL } from '../features/projects/schema'
+import { ProjectFiles } from '../features/projects/ProjectFiles'
 import { ProjectFormModal } from '../features/projects/ProjectFormModal'
 import { ProjectStructure } from '../features/rooms/ProjectStructure'
 import { useAsyncData } from '../hooks/useAsyncData'
@@ -152,6 +153,8 @@ export default function ProjectDetailPage() {
         </Panel>
 
         {can('consulter', 'metre') && <ProjectStructure project={project} />}
+
+        <ProjectFiles projectId={project.id} />
       </div>
 
       <ProjectFormModal

@@ -127,6 +127,8 @@ function toApiError(status: number, json: unknown): ApiError {
     message = 'Élément introuvable.'
   } else if (status === 405) {
     message = 'Cette action n’est pas disponible.'
+  } else if (status === 413) {
+    message = 'Le fichier est trop lourd pour le serveur.'
   } else if (status === 429) {
     message = server || 'Trop de requêtes. Réessayez dans un instant.'
   } else if (status >= 500) {
@@ -137,22 +139,43 @@ function toApiError(status: number, json: unknown): ApiError {
   return new ApiError(message, status, code, fieldErrors)
 }
 
+const UPLOAD_TIMEOUT_MS = 180_000
+
+/** Télécharge un fichier protégé : le jeton est dans l'en-tête, un simple lien ne suffirait pas. */
+export async function downloadFile(path: string): Promise<Blob> {
+  const token = tokenStore.get()
+  let response: Response
+  try {
+    response = await config.fetchImpl(`${config.baseUrl}${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} })
+  } catch {
+    throw new ApiError('Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.', 0)
+  }
+  if (response.status === 401 && token) {
+    tokenStore.clear()
+    onUnauthorized?.()
+  }
+  if (!response.ok) throw toApiError(response.status, null)
+  return response.blob()
+}
+
 async function request<T>(method: string, path: string, options: RequestOptions = {}): Promise<T> {
   const { body, query, auth = true } = options
   const token = auth ? tokenStore.get() : null
 
   const headers: Record<string, string> = { Accept: 'application/json' }
-  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  // Envoi de fichier : le navigateur pose lui-même le Content-Type (avec la frontière « multipart »).
+  const form = typeof FormData !== 'undefined' && body instanceof FormData ? body : null
+  if (body !== undefined && !form) headers['Content-Type'] = 'application/json'
   if (token) headers.Authorization = `Bearer ${token}`
 
   const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
+  const timer = setTimeout(() => controller.abort(), form ? UPLOAD_TIMEOUT_MS : TIMEOUT_MS)
   let response: Response
   try {
     response = await config.fetchImpl(`${config.baseUrl}${path}${buildQuery(query)}`, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: form ?? (body === undefined ? undefined : JSON.stringify(body)),
       signal: controller.signal,
     })
   } catch {

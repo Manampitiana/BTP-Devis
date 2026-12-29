@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Api\ProjectFileController;
 use App\Http\Controllers\Api\PasswordResetController;
 use App\Http\Controllers\Api\AuditEventController;
 use App\Http\Controllers\Api\AuthController;
@@ -40,6 +41,10 @@ Route::prefix('v1')->middleware(ForceJsonResponse::class)->group(function (): vo
 
         // Tout le reste exige un mot de passe déjà personnalisé.
         Route::middleware(EnsurePasswordIsChanged::class)->group(function (): void {
+            Route::get('projects/{project}/files', [ProjectFileController::class, 'index']);
+            Route::post('projects/{project}/files', [ProjectFileController::class, 'store']);
+            Route::get('projects/{project}/files/{file}', [ProjectFileController::class, 'download']);
+            Route::delete('projects/{project}/files/{file}', [ProjectFileController::class, 'destroy']);
             Route::get('clients', [ClientController::class, 'index']);
             Route::post('clients', [ClientController::class, 'store']);
             Route::get('clients/{client}', [ClientController::class, 'show']);
