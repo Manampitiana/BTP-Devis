@@ -5,7 +5,7 @@ import { Button, Panel, Select } from '../components/ui'
 import { useAuth } from '../contexts/AuthContext'
 import { EstimateDocument } from '../features/estimates/EstimateDocument'
 import { useAsyncData } from '../hooks/useAsyncData'
-import { estimateSheets } from '../lib/estimateExport'
+import { bpuSheets, dqeSheets, estimateSheets } from '../lib/estimateExport'
 import { latestVersion } from '../lib/estimates'
 import { buildXlsx } from '../lib/xlsx'
 import { clientsService } from '../services/clients'
@@ -73,13 +73,13 @@ export default function EstimatePreviewPage() {
   if (!data || !version || !organization.data) return <p className="text-sm text-doux">Préparation de l’aperçu…</p>
 
   // Appelée après les gardes ci-dessus : devis, version et profil sont chargés.
-  function exportExcel() {
+  function exportExcel(build: typeof estimateSheets, prefix: string) {
     if (!data || !version || !organization.data) return
-    const bytes = buildXlsx(estimateSheets({ estimate: data, version, organization: organization.data, project: project.data, client: client.data }))
+    const bytes = buildXlsx(build({ estimate: data, version, organization: organization.data, project: project.data, client: client.data }))
     const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }))
     const link = document.createElement('a')
     link.href = url
-    link.download = `Devis-${data.number}-v${version.number}.xlsx`
+    link.download = `${prefix}-${data.number}-v${version.number}.xlsx`
     link.click()
     setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
@@ -103,11 +103,18 @@ export default function EstimatePreviewPage() {
           <Button onClick={() => window.print()}>
             <Printer size={16} aria-hidden /> Imprimer ou enregistrer en PDF
           </Button>
-          {can('exporter', 'estimates') && (
-            <Button variant="secondary" onClick={exportExcel} disabled={project.loading || client.loading}>
-              <FileSpreadsheet size={16} aria-hidden /> Exporter en Excel
-            </Button>
-          )}
+          {can('exporter', 'estimates') &&
+            (
+              [
+                ['Exporter en Excel', estimateSheets, 'Devis'],
+                ['DQE', dqeSheets, 'DQE'],
+                ['BPU', bpuSheets, 'BPU'],
+              ] as const
+            ).map(([label, build, prefix]) => (
+              <Button key={prefix} variant="secondary" onClick={() => exportExcel(build, prefix)} disabled={project.loading || client.loading}>
+                <FileSpreadsheet size={16} aria-hidden /> {label}
+              </Button>
+            ))}
           <p className="w-full text-xs text-doux">
             Dans la fenêtre d’impression, choisissez « Enregistrer au format PDF » comme destination. Le profil de l’entreprise se règle dans Paramètres.
           </p>

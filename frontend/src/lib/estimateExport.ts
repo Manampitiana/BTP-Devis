@@ -100,3 +100,60 @@ export function estimateSheets({ estimate, version, organization, project, clien
     },
   ]
 }
+
+/** DQE (détail quantitatif estimatif) : quantités, prix unitaires et montants, numérotés par lot. */
+export function dqeSheets({ estimate, version, organization, project, client }: Args): Sheet[] {
+  const totals = versionTotals(version)
+  const { overheadPct, discountPct, taxPct } = version.params
+  const pct = (n: number) => `${String(n).replace('.', ',')} %`
+  const rows: Cell[][] = [
+    ['Détail quantitatif estimatif'],
+    [organization.name],
+    [`Devis ${estimate.number}, version ${version.number}`],
+    [[client?.name, project?.name].filter(Boolean).join(', ')],
+    [],
+    ['N°', 'Désignation', 'Unité', 'Quantité', 'Prix unitaire (Ar)', 'Montant (Ar)'],
+  ]
+  const bold = [0, 5]
+  version.sections.forEach((s, i) => {
+    bold.push(rows.length)
+    rows.push([String(i + 1), s.name])
+    s.lines.forEach((l, j) => rows.push([`${i + 1}.${j + 1}`, l.designation, UNITS[l.unit].symbol, l.quantity, l.unitPrice, lineAmount(l.quantity, l.unitPrice)]))
+    bold.push(rows.length)
+    rows.push([null, `Total ${s.name}`, null, null, null, sectionTotal(s)])
+  })
+  const recap = (label: string, value: number): Cell[] => [null, label, null, null, null, value]
+  rows.push([], recap('Total des lots', totals.directCost))
+  if (overheadPct) rows.push(recap(`Frais généraux (${pct(overheadPct)})`, totals.overhead))
+  if (discountPct) rows.push(recap(`Remise (${pct(discountPct)})`, -totals.discount))
+  if (taxPct) rows.push(recap(`Taxe (${pct(taxPct)})`, totals.tax))
+  bold.push(rows.length)
+  rows.push(recap('Total général (Ar)', totals.total))
+  rows.push([null, `Arrêté à la somme de ${amountInWords(totals.total)}.`])
+  return [{ name: 'DQE', widths: [8, 56, 9, 12, 18, 18], rows, bold }]
+}
+
+/**
+ * BPU (bordereau des prix unitaires) : un prix par désignation et unité, en chiffres et en lettres, sans quantité.
+ * Les prix sont ceux des lignes du devis (avant frais généraux, remise et taxe).
+ */
+export function bpuSheets({ estimate, version, organization }: Args): Sheet[] {
+  const seen = new Set<string>()
+  const rows: Cell[][] = [
+    ['Bordereau des prix unitaires'],
+    [organization.name],
+    [`Devis ${estimate.number}, version ${version.number}`],
+    ['Prix unitaires hors frais généraux, remise et taxe.'],
+    [],
+    ['N°', 'Désignation', 'Unité', 'Prix unitaire (Ar)', 'Prix unitaire en lettres'],
+  ]
+  for (const line of allLines(version)) {
+    // Sans la mention de la pièce, ajoutée par l'import du métré : un même ouvrage n'a qu'un prix.
+    const designation = line.source === 'metre' ? line.designation.replace(/ \([^()]*, [^()]*\)$/, '') : line.designation
+    const key = JSON.stringify([designation, line.unit, line.unitPrice])
+    if (seen.has(key)) continue
+    seen.add(key)
+    rows.push([String(seen.size), designation, UNITS[line.unit].symbol, line.unitPrice, amountInWords(line.unitPrice)])
+  }
+  return [{ name: 'BPU', widths: [8, 56, 9, 18, 70], rows, bold: [0, 5] }]
+}
