@@ -31,6 +31,7 @@ import type { Project } from '../../types/project'
 import { EstimateSummary } from './EstimateSummary'
 import { loadMetreSections } from './importMetre'
 import { LineModal } from './LineModal'
+import { CompareModal } from './CompareModal'
 import { COST_CATEGORY_LABEL } from './schema'
 import { SectionModal } from './SectionModal'
 import { useAuth } from '../../contexts/AuthContext'
@@ -77,6 +78,7 @@ export function EstimateEditor({ estimate, version, project, onSelectVersion, on
   const { can } = useAuth()
   // Un devis n'est modifiable que s'il est en brouillon ET que le profil a le droit de le modifier.
   const editable = isEditable(version.status) && can('modifier', 'estimates')
+  const [comparing, setComparing] = useState(false)
   const [draft, setDraft] = useState<EstimateVersion>(version)
   const [dirty, setDirty] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -179,8 +181,12 @@ export function EstimateEditor({ estimate, version, project, onSelectVersion, on
   const totals = versionTotals(draft)
   const problems = editable || version.status === 'en_validation' ? checkBeforeSubmit(draft) : []
   // Soumettre et suivre la réponse du client : modifier. Valider, émettre, renvoyer, annuler : valider.
-  const targets = TRANSITIONS[version.status].filter((to) =>
-    can(to === 'en_validation' || to === 'accepte' || to === 'refuse' || to === 'expire' ? 'modifier' : 'valider', 'estimates'),
+  // Une seule version peut être acceptée par devis (le serveur le refuse aussi).
+  const acceptedElsewhere = estimate.versions.find((v) => v.id !== version.id && v.status === 'accepte')
+  const targets = TRANSITIONS[version.status].filter(
+    (to) =>
+      !(to === 'accepte' && acceptedElsewhere) &&
+      can(to === 'en_validation' || to === 'accepte' || to === 'refuse' || to === 'expire' ? 'modifier' : 'valider', 'estimates'),
   )
   const lineColumns = (sectionId: string): Column<EstimateLine>[] => [
     {
@@ -243,7 +249,12 @@ export function EstimateEditor({ estimate, version, project, onSelectVersion, on
       {isPastValidity(version) && (
         <Alert>La date de validité est dépassée. Marquez le devis comme expiré ou créez une nouvelle version.</Alert>
       )}
-      {!isEditable(version.status) && (
+      {acceptedElsewhere && (
+        <Alert>
+          La version {acceptedElsewhere.number} de ce devis est acceptée. Pour des travaux supplémentaires, créez un nouveau devis pour ce projet.
+        </Alert>
+      )}
+      {!acceptedElsewhere && !isEditable(version.status) && (
         <Alert>
           Version figée : {version.status === 'en_validation' ? 'en cours de validation, renvoyez-la en brouillon pour la modifier.' : 'pour modifier ce devis, créez une nouvelle version.'}
         </Alert>
@@ -301,6 +312,12 @@ export function EstimateEditor({ estimate, version, project, onSelectVersion, on
                 options={estimate.versions.map((v) => ({ value: v.id, label: `Version ${v.number}` }))}
               />
             </div>
+            {estimate.versions.length > 1 && (
+              <Button variant="quiet" onClick={() => setComparing(true)}>
+                Comparer
+              </Button>
+            )}
+            <CompareModal open={comparing} onOpenChange={setComparing} versions={estimate.versions} currentId={version.id} />
             <div className="text-right">
               <p className="text-xs text-doux">Total à payer</p>
               <p className="num text-xl font-semibold">
